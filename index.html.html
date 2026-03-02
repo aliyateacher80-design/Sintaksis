@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="kk" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <title>Информатика ойыны</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0;
+            padding: 0;
+            background: url('https://img.freepik.com/free-vector/digital-futuristic-binary-code-background_1017-17512.jpg') no-repeat center center fixed; 
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Бастапқы бет */
+        #start-screen {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        /* Ойын контейнері */
+        .ojin-konteiner { 
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            width: 850px; 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        h2 { text-align: center; color: #2c3e50; }
+        
+        .ojin-alani { display: flex; gap: 20px; margin-top: 20px; }
+        
+        .sozder-bagany { width: 30%; display: flex; flex-direction: column; gap: 12px; }
+        .soz { 
+            background: #2980b9; color: white; padding: 12px; 
+            border-radius: 8px; cursor: grab; text-align: center; 
+            font-weight: bold; border: 2px solid transparent;
+        }
+        .soz:hover { background: #3498db; }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #2c3e50; color: white; }
+        
+        .uyashyk { 
+            min-height: 45px; border: 2px dashed #95a5a6; 
+            border-radius: 8px; display: flex; align-items: center; justify-content: center; 
+        }
+        .uyashyk.over { background: #d5f5e3; border-color: #27ae60; }
+
+        .audio-controls { margin-bottom: 10px; text-align: right; }
+        
+        #check-btn, #start-btn { 
+            padding: 15px 30px; background: #27ae60; color: white; 
+            border: none; border-radius: 10px; font-size: 20px; 
+            cursor: pointer; font-weight: bold;
+        }
+        #start-btn { width: 200px; background: #e67e22; }
+
+        #analiz { display: none; margin-top: 20px; padding: 15px; border-radius: 8px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>🎮 Информатика ойыны</h1>
+        <p>Терминдер мен анықтамаларды сәйкестендіру</p>
+        <button id="start-btn" onclick="startGame()">БАСТАУ</button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="ojin-konteiner" id="game-ui">
+        <div class="audio-controls">
+            🎵 Музыка: <input type="checkbox" id="musicToggle" checked onchange="toggleMusic()">
+        </div>
+        
+        <h2>🧩 Сәйкестендіру сынағы</h2>
+
+        <div class="ojin-alani">
+            <div class="sozder-bagany" id="sozder">
+                <div class="soz" draggable="true" id="t1">Тіл әліпбиі</div>
+                <div class="soz" draggable="true" id="t2">Синтаксис</div>
+                <div class="soz" draggable="true" id="t3">Транслятор</div>
+                <div class="soz" draggable="true" id="t4">Айнымалылар</div>
+            </div>
+
+            <div class="keste-bagany">
+                <table>
+                    <thead>
+                        <tr><th>Анықтама</th><th>Термин</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Символдар жиынтығы</td><td><div class="uyashyk" data-ans="t1" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="enter(event)" ondragleave="leave(event)"></div></td></tr>
+                        <tr><td>Тіл ережелерінің жиынтығы</td><td><div class="uyashyk" data-ans="t2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="enter(event)" ondragleave="leave(event)"></div></td></tr>
+                        <tr><td>Кодты түрлендіретін программа</td><td><div class="uyashyk" data-ans="t3" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="enter(event)" ondragleave="leave(event)"></div></td></tr>
+                        <tr><td>Мәні өзгеретін шамалар</td><td><div class="uyashyk" data-ans="t4" ondrop="drop(event)" ondragover="allowDrop(event)" ondragenter="enter(event)" ondragleave="leave(event)"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <button id="check-btn" onclick="check()">ТЕКСЕРУ</button>
+        <div id="analiz"></div>
+    </div>
+
+<script>
+    const music = document.getElementById('bgMusic');
+
+    function startGame() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'block';
+        music.play();
+    }
+
+    function toggleMusic() {
+        if (document.getElementById('musicToggle').checked) music.play();
+        else music.pause();
+    }
+
+    // Drag & Drop логикасы
+    document.querySelectorAll('.soz').forEach(s => {
+        s.addEventListener('dragstart', e => e.dataTransfer.setData('text', e.target.id));
+    });
+
+    function allowDrop(e) { e.preventDefault(); }
+    function enter(e) { e.target.classList.add('over'); }
+    function leave(e) { e.target.classList.remove('over'); }
+
+    function drop(e) {
+        e.preventDefault();
+        e.target.classList.remove('over');
+        const id = e.dataTransfer.getData('text');
+        if (e.target.classList.contains('uyashyk') && !e.target.hasChildNodes()) {
+            e.target.appendChild(document.getElementById(id));
+        }
+    }
+
+    function check() {
+        let correct = 0;
+        document.querySelectorAll('.uyashyk').forEach(u => {
+            if (u.firstChild && u.firstChild.id === u.dataset.ans) {
+                u.style.background = "#d4edda";
+                correct++;
+            } else {
+                u.style.background = "#f8d7da";
+            }
+        });
+
+        const res = document.getElementById('analiz');
+        res.style.display = 'block';
+        res.innerHTML = `Нәтиже: ${correct}/4. ${correct === 4 ? "Керемет! Барлығы дұрыс." : "Қателерді түзеп көр!"}`;
+        res.style.background = correct === 4 ? "#d4edda" : "#f8d7da";
+    }
+</script>
+</body>
+</html>
